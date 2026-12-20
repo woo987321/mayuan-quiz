@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>马原选择题练习</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+  h1 { text-align: center; color: #333; }
+  .quiz-item { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .question { font-weight: 600; margin-bottom: 10px; }
+  .options label { display: block; padding: 6px 10px; margin: 4px 0; border-radius: 4px; cursor: pointer; border: 1px solid #ddd; }
+  .options label:hover { background: #f0f0f0; }
+  .options input { margin-right: 8px; }
+  .feedback { margin-top: 10px; padding: 8px 12px; border-radius: 4px; display: none; }
+  .feedback.correct { display: block; background: #e6f4ea; color: #1e7e34; border: 1px solid #b7dfb9; }
+  .feedback.wrong { display: block; background: #fdecea; color: #b02a37; border: 1px solid #f5c2c7; }
+  .explanation { margin-top: 6px; font-size: 0.9em; color: #555; }
+  .multi-hint { font-size: 0.85em; color: #888; margin-bottom: 6px; }
+  button { display: block; margin: 20px auto; padding: 10px 24px; background: #1a73e8; color: #fff; border: none; border-radius: 6px; font-size: 1em; cursor: pointer; }
+  button:hover { background: #1558b0; }
+</style>
+</head>
+<body>
+<h1>马原选择题练习</h1>
+<div id="quiz"></div>
+<button id="resetBtn">重置所有题目</button>
+
+<script>
+const questions = [
+  { q: "马克思的伟大发现除了剩余价值学说外，另一个是", opts: ["阶级斗争理论","社会主义学说","唯物史观","辩证法理论"], ans: "C", exp: "马克思一生两大发现是唯物史观和剩余价值学说。" },
+  { q: "“与时俱进、开拓创新”是", opts: ["马克思主义具有的基本内容","马克思主义具有的功能作用","马克思主义具有的理论品质","马克思主义具有的实践基础"], ans: "C", exp: "与时俱进是马克思主义的理论品质。" },
+  { q: "马克思主义理论体系的本质特征是", opts: ["阶级性和群众性的统一","历史性和现实性的统一","科学性和革命性的统一","批判性和创造性的统一"], ans: "C", exp: "科学性与革命性的统一是马克思主义理论体系的本质特征。" },
+  { q: "马克思主义的直接理论来源是", opts: ["法国唯物主义、英国经验主义、德国理性主义","细胞学说、能量守恒定律、生物进化论","德国古典哲学、英国古典政治经济学、英法空想社会主义","法国历史哲学、英国科学主义、欧洲人文主义"], ans: "C", exp: "马克思主义直接理论来源为德国古典哲学、英国古典政治经济学、英法空想社会主义。" },
+  { q: "“哲学把无产阶级当作自己的物质武器，同样，无产阶级把哲学当作自己的精神武器”，这个论断的含义是", opts: ["马克思主义是无产阶级的世界观和方法论","哲学的存在方式是物质","无产阶级的存在方式是精神","无产阶级掌握哲学就由自为阶级转变为自在阶级"], ans: "A", exp: "该论断强调马克思主义是无产阶级的世界观和方法论，是无产阶级解放的精神武器。" },
+  { q: "马克思主义产生于", opts: ["帝国主义和无产阶级革命的时代","自由资本主义时代","资本主义由自由竞争发展到垄断时代","资本主义制度走向瓦解的时代"], ans: "B", exp: "马克思主义产生于自由资本主义时代。" },
+  { q: "学习马克思主义基本原理的根本方法是", opts: ["认真学习马克思主义的著作","一切从实际出发","理论联系实际","实事求是"], ans: "C", exp: "理论联系实际是学习马克思主义的根本方法。" },
+  { q: "在马克思主义的组成部分中，（ ）是马克思主义理论最深刻、最全面、最详尽的证明和运用", opts: ["马克思主义哲学","马克思主义政治经济学","科学社会主义","马克思主义政治学"], ans: "B", exp: "马克思主义政治经济学是马克思主义理论最深刻、最全面、最详尽的证明和运用。" },
+  { q: "马克思主义最根本的世界观和方法论是", opts: ["辩证唯物主义与历史唯物主义","唯物主义和辩证法","剩余价值学说和劳动价值论","科学社会主义"], ans: "A", exp: "辩证唯物主义与历史唯物主义是马克思主义最根本的世界观和方法论。" },
+  { q: "马克思主义诞生的标志是", opts: ["《共产党宣言》的发表","共产党的出现","十月革命的胜利","剩余价值论的发现"], ans: "A", exp: "《共产党宣言》的发表标志着马克思主义的诞生。" },
+  { q: "马克思主义生命力的根源在于", opts: ["以实践为基础的科学性与革命性的统一","与时俱进","科学性与阶级性的统一","科学性"], ans: "A", exp: "马克思主义生命力的根源在于以实践为基础的科学性与革命性的统一。" },
+  { q: "科学社会主义创立的理论依据是", opts: ["空想社会主义学说","德国古典哲学","唯物史观和剩余价值学说","英国古典政治经济学"], ans: "C", exp: "唯物史观和剩余价值学说使社会主义从空想变为科学。" },
+  { q: "马克思主义是科学，从根本上说在于", opts: ["以世界的一般规律为研究对象","始终严格地以客观事实为根据","提供了普遍适用的客观真理","形成了完整的理论体系"], ans: "B", exp: "马克思主义是科学，从根本上说在于它始终严格地以客观事实为根据。" },
+  { q: "马克思主义经典作家与其他思想家预见未来社会的方法区别在于（多选）", opts: ["前者从客观规律出发，后者从理性出发","前者侧重于一般特征的揭示，后者侧重于详尽细节的描绘","前者是乐观主义的态度，后者是悲观主义的态度","前者通过批判地发现新世界，后者凭空猜测无法知道的事情"], ans: "ABD", exp: "C项“乐观/悲观”不是方法区别的核心；A、B、D均为正确区别。", multi: true },
+  { q: "“旧唯物主义是半截子的唯物主义”，这是因为旧唯物主义", opts: ["是形而上学的唯物主义","在社会历史观上是唯心主义","是机械唯物主义","割裂了运动与静止的辩证统一"], ans: "B", exp: "旧唯物主义在自然观上是唯物主义，但在历史观上是唯心主义，因此是“半截子”的。" },
+  { q: "马克思主义哲学与唯心主义哲学、旧唯物主义哲学的根本区别在于", opts: ["坚持人的主体地位","坚持用辩证发展的观点去认识世界","坚持物质第一性、意识第二性","坚持从客观的物质实践活动去理解现实世界"], ans: "D", exp: "马克思主义哲学以实践为出发点理解现实世界，这是它与旧哲学的根本区别。" }
+];
+
+const quizEl = document.getElementById('quiz');
+
+function render() {
+  quizEl.innerHTML = '';
+  questions.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-item';
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.textContent = (idx + 1) + '. ' + item.q;
+    div.appendChild(qDiv);
+
+    if (item.multi) {
+      const hint = document.createElement('div');
+      hint.className = 'multi-hint';
+      hint.textContent = '（多选题，选完所有选项后点击“提交”）';
+      div.appendChild(hint);
+    }
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'options';
+    const inputType = item.multi ? 'checkbox' : 'radio';
+    const name = 'q' + idx;
+
+    item.opts.forEach((opt, i) => {
+      const letter = String.fromCharCode(65 + i);
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = inputType;
+      input.name = name;
+      input.value = letter;
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(letter + '. ' + opt));
+      optsDiv.appendChild(label);
+    });
+    div.appendChild(optsDiv);
+
+    const fbDiv = document.createElement('div');
+    fbDiv.className = 'feedback';
+    div.appendChild(fbDiv);
+
+    if (item.multi) {
+      const btn = document.createElement('button');
+      btn.textContent = '提交';
+      btn.style.margin = '8px 0';
+      btn.style.padding = '6px 16px';
+      btn.style.fontSize = '0.9em';
+      btn.onclick = () => checkMulti(div, item, fbDiv);
+      div.appendChild(btn);
+    } else {
+      optsDiv.addEventListener('change', () => checkSingle(div, item, fbDiv));
+    }
+
+    quizEl.appendChild(div);
+  });
+}
+
+function checkSingle(div, item, fbDiv) {
+  const selected = div.querySelector('input:checked');
+  if (!selected) return;
+  const val = selected.value;
+  fbDiv.className = 'feedback';
+  if (val === item.ans) {
+    fbDiv.classList.add('correct');
+    fbDiv.innerHTML = '✅ 正确！<div class="explanation">解析：' + item.exp + '</div>';
+  } else {
+    fbDiv.classList.add('wrong');
+    fbDiv.innerHTML = '❌ 错误。正确答案是 ' + item.ans + '。<div class="explanation">解析：' + item.exp + '</div>';
+  }
+}
+
+function checkMulti(div, item, fbDiv) {
+  const checked = Array.from(div.querySelectorAll('input:checked')).map(i => i.value).sort().join('');
+  const ansSorted = item.ans.split('').sort().join('');
+  fbDiv.className = 'feedback';
+  if (checked === ansSorted) {
+    fbDiv.classList.add('correct');
+    fbDiv.innerHTML = '✅ 正确！<div class="explanation">解析：' + item.exp + '</div>';
+  } else {
+    fbDiv.classList.add('wrong');
+    fbDiv.innerHTML = '❌ 错误。正确答案是 ' + item.ans + '。<div class="explanation">解析：' + item.exp + '</div>';
+  }
+}
+
+document.getElementById('resetBtn').onclick = () => {
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
